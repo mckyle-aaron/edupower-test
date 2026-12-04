@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#012034" />
+  <title>EduPower learning site (test version)</title>
+  <link rel="icon" type="image/png" href="crest.png" />
+  <style>
+    :root { --navy: #012034; --teal: #3b9a9f; --teal-deep: #2b7a7e; --ink: #012034; --slate: #505b66; --line: #dce6e9; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink);
+      background: radial-gradient(circle at 15% 10%, rgba(59,154,159,0.16) 0, transparent 45%), radial-gradient(circle at 85% 90%, rgba(59,154,159,0.12) 0, transparent 45%), #f3f7f8;
+    }
+    main { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 36px 30px 30px; text-align: center; box-shadow: 0 10px 30px rgba(1,32,52,0.08); border-top: 6px solid var(--teal); }
+    .logo { height: 64px; width: auto; margin-bottom: 26px; }
+    h1 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 10px; }
+    p { margin: 0; line-height: 1.55; color: var(--slate); font-size: 0.95rem; }
+    .spinner { width: 28px; height: 28px; margin: 22px auto 0; border-radius: 50%; border: 3px solid #e5edef; border-top-color: var(--teal); animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+    .btn { display: inline-block; margin-top: 22px; padding: 12px 22px; border-radius: 10px; background: var(--teal-deep); color: #fff; font-weight: 600; text-decoration: none; }
+    .btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+    .small { margin-top: 22px; font-size: 0.8rem; color: #7a8691; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="logo.png" alt="EduPower" />
+    <h1 id="title">Finding the EduPower learning site…</h1>
+    <p id="text">One moment.</p>
+    <div class="spinner" id="spinner" aria-hidden="true"></div>
+    <a class="btn" id="go" hidden>Open the site</a>
+    <p class="small" id="small">Bookmark this page: it always takes you to the site, even when the site's own link changes.</p>
+    <noscript><p class="small">This page needs JavaScript to find the site.</p></noscript>
+  </main>
+  <script>
+    // The EduPower site's server writes its current public link to link.json in this repository each time sharing
+    // starts or stops. This page reads it and sends the visitor on.
+    var REPO = 'mckyle-aaron/edupower-test';
+    var $ = function (id) { return document.getElementById(id); };
+    var checks = 0;
+
+    function show(title, text, opts) {
+      opts = opts || {};
+      $('title').textContent = title;
+      $('text').textContent = text;
+      $('spinner').hidden = !opts.spinner;
+      var go = $('go');
+      go.hidden = !opts.url;
+      if (opts.url) go.href = opts.url;
+    }
+
+    // The first look asks GitHub's API (always up to date, 60 looks an hour per visitor); later looks, and the
+    // fallback, read the page's own copy, which can lag by a minute after a change.
+    function current() {
+      var fromPage = function () {
+        return fetch('link.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); });
+      };
+      if (checks++ > 0) return fromPage();
+      return fetch('https://api.github.com/repos/' + REPO + '/contents/link.json', { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .catch(fromPage);
+    }
+
+    // Whether the site answers at all (a new link can take a minute to reach everyone's internet).
+    function answers(url) {
+      var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(false); }, 8000); });
+      var probe = fetch(url.replace(/\/$/, '') + '/favicon.svg?check=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+        .then(function () { return true; }, function () { return false; });
+      return Promise.race([probe, timeout]);
+    }
+
+    function hoursText(hours) {
+      if (!hours) return 'Please try again later.';
+      return 'It is usually open ' + hours.days + ', ' + hours.from + ' to ' + hours.to + '.';
+    }
+
+    function check() {
+      current().then(function (link) {
+        if (!link || !link.active || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(link.url || '')) {
+          show("The EduPower site isn't open right now", hoursText(link && link.hours) + ' This page keeps checking and takes you there as soon as it opens.', { spinner: false });
+          return setTimeout(check, 30000);
+        }
+        return answers(link.url).then(function (ok) {
+          if (ok) {
+            show('Taking you to the EduPower site…', 'If nothing happens, use the button.', { spinner: true, url: link.url });
+            location.replace(link.url);
+          } else {
+            show('The EduPower site is starting up', 'This page tries again every few seconds and takes you there when it is ready.', { spinner: true, url: link.url });
+            setTimeout(check, 8000);
+          }
+        });
+      }).catch(function () {
+        show("Can't check the site right now", 'Check your internet connection. This page tries again shortly.', { spinner: false });
+        setTimeout(check, 15000);
+      });
+    }
+    check();
+  </script>
+</body>
+</html>
