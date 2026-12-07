@@ -1,7 +1,7 @@
 {
-  "active": false,
-  "url": null,
-  "since": "2026-12-07T07:47:44.898Z",
+  "active": true,
+  "url": "https://exclusion-periods-played-pickup.trycloudflare.com",
+  "since": "2026-12-07T07:48:44.953Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
