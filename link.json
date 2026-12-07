@@ -1,7 +1,7 @@
 {
-  "active": false,
-  "url": null,
-  "since": "2026-12-07T07:04:04.081Z",
+  "active": true,
+  "url": "https://arabic-extract-differences-reuters.trycloudflare.com",
+  "since": "2026-12-07T07:04:32.109Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
