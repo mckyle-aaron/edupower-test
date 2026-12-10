@@ -1,7 +1,7 @@
 {
-  "active": true,
-  "url": "https://tuner-flyer-attempts-movies.trycloudflare.com",
-  "since": "2026-12-09T07:00:27.806Z",
+  "active": false,
+  "url": null,
+  "since": "2026-12-10T07:38:12.833Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
