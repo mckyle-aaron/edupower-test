@@ -1,7 +1,7 @@
 {
-  "active": true,
-  "url": "https://seminar-passport-resistant-evaluations.trycloudflare.com",
-  "since": "2026-12-10T08:47:12.713Z",
+  "active": false,
+  "url": null,
+  "since": "2026-12-11T07:34:14.293Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
