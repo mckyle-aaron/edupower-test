@@ -1,7 +1,7 @@
 {
-  "active": true,
-  "url": "https://poultry-replica-worlds-wiring.trycloudflare.com",
-  "since": "2026-12-22T07:01:51.867Z",
+  "active": false,
+  "url": null,
+  "since": "2026-12-23T07:33:28.321Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
