@@ -1,7 +1,7 @@
 {
-  "active": false,
-  "url": null,
-  "since": "2026-12-23T07:33:28.321Z",
+  "active": true,
+  "url": "https://voters-lbs-subjects-polyphonic.trycloudflare.com",
+  "since": "2026-12-23T07:33:41.368Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
