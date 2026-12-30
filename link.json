@@ -1,7 +1,7 @@
 {
-  "active": true,
-  "url": "https://dts-appointed-navigator-lawrence.trycloudflare.com",
-  "since": "2026-12-30T12:28:31.038Z",
+  "active": false,
+  "url": null,
+  "since": "2026-12-30T16:00:07.190Z",
   "hours": {
     "days": "Monday to Friday",
     "from": "09:00",
